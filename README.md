@@ -1,11 +1,6 @@
-<!--
-  Replace "ucdp-toolkit" / "ucdp_toolkit" with your package's real name everywhere.
-  Every <!-- TODO --> marks a fact only you have (function names, the APIs you combined, results). Don't publish with TODOs left in.
--->
+# ucdp-toolkit Python Wrapper
 
-# ucdp-toolkit
-
-**A Python client for the Uppsala Conflict Data Program (UCDP) API, plus an analysis layer for conflict data.**
+**A Python client for the Uppsala Conflict Data Program (UCDP) API alongside an analysis layer for conflict data.**
 
 ![Python](https://img.shields.io/badge/python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white)
 ![License](https://img.shields.io/badge/license-MIT-green?style=flat-square)
@@ -14,7 +9,7 @@
 
 UCDP is one of the most widely used sources of data on organised violence, but its API had no Python client. Researchers ended up writing the same pagination, authentication and JSON-flattening code over and over. `ucdp-toolkit` handles that and returns tidy `pandas` DataFrames. On top of the client sits an analysis layer that joins UCDP events with other public APIs. That layer is deterministic and inspectable; it uses no LLM classification.
 
-> Built as the final project for <!-- TODO: course name/code -->, Columbia University, Fall 2026.
+> Built as the final project for Modern Data Structures Course, Columbia University, Fall 2026.
 
 ---
 
@@ -84,7 +79,7 @@ Data are provided by the Uppsala Conflict Data Program. If you use UCDP data, ci
 
 ## License
 
-MIT © Shon
+MIT © Loon Wei Foo
 
 ---
-<sub>Part of [Shon's portfolio](https://github.com/YOUR-HANDLE) · conflict data, political economy, defence policy</sub>
+<sub>Part of [Loon Wei Foo's portfolio](https://github.com/LoonWeiFoo) · conflict data, political economy, defence policy</sub>
