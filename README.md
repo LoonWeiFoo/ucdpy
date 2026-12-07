@@ -3,7 +3,7 @@
   Remaining TODOs: course code, and the chart (run examples/kenya_monthly_fatalities.py with your token).
 -->
 
-# ucdp-toolkit
+# ucdpy (ucdp toolkit for python)
 
 **A Python client for the Uppsala Conflict Data Program (UCDP) API, plus a deterministic analysis layer for conflict data.**
 
