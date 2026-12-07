@@ -1,0 +1,35 @@
+{
+  "TotalCount": 2081,
+  "TotalPages": 2081,
+  "PreviousPageUrl": "",
+  "NextPageUrl": "https://ucdpapi.pcr.uu.se/api/battledeaths/26.1?pagesize=1&page=1",
+  "Result": [
+    {
+      "conflict_id": "11342",
+      "dyad_id": "11971",
+      "location_inc": "India",
+      "side_a": "Government of India",
+      "side_a_id": "141",
+      "side_a_2nd": "",
+      "side_b": "GNLA",
+      "side_b_Id": "1163",
+      "side_b_2nd": "",
+      "incompatibility": "1",
+      "territory_name": "Garoland",
+      "year": "2012",
+      "bd_best": "27",
+      "bd_low": "23",
+      "bd_high": "27",
+      "type_of_conflict": "3",
+      "battle_location": "India",
+      "gwno_a": "750",
+      "gwno_a_2nd": "",
+      "gwno_b": "",
+      "gwno_b_2nd": "",
+      "gwno_loc": "750",
+      "gwno_battle": "750",
+      "region": "3",
+      "version": "26.1"
+    }
+  ]
+}

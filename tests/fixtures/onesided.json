@@ -1,0 +1,27 @@
+{
+  "TotalCount": 1408,
+  "TotalPages": 1408,
+  "PreviousPageUrl": "",
+  "NextPageUrl": "https://ucdpapi.pcr.uu.se/api/onesided/26.1?pagesize=1&page=1",
+  "Result": [
+    {
+      "conflict_id": "641",
+      "dyad_id": "1108",
+      "actor_id": "10",
+      "coalition_components": "",
+      "actor_name": "Government of Mexico",
+      "actor_name_fulltext": "Government of Mexico",
+      "actor_name_mothertongue": "n/a",
+      "year": 2014,
+      "best_fatality_estimate": 32,
+      "low_fatality_estimate": 32,
+      "high_fatality_estimate": 36,
+      "is_government_actor": 1,
+      "location": "Mexico",
+      "gwno_location": "70",
+      "gwnoa": "70",
+      "region": "5",
+      "version": "26.1"
+    }
+  ]
+}

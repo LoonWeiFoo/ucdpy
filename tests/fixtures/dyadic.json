@@ -1,0 +1,35 @@
+{
+  "TotalCount": 3518,
+  "TotalPages": 3518,
+  "PreviousPageUrl": "",
+  "NextPageUrl": "https://ucdpapi.pcr.uu.se/api/dyadic/26.1?pagesize=1&page=1",
+  "Result": [
+    {
+      "dyad_id": "10006",
+      "conflict_id": "11447",
+      "location": "Ethiopia",
+      "side_a": "Government of Ethiopia",
+      "side_a_id": "97",
+      "side_a_2nd": "",
+      "side_b": "IGLF",
+      "side_b_id": "1115",
+      "side_b_2nd": "",
+      "incompatibility": "1",
+      "territory_name": "Hararghe",
+      "year": "1991",
+      "intensity_level": "1",
+      "type_of_conflict": "3",
+      "start_date": "1991-10-10",
+      "start_prec": "2",
+      "start_date2": "1991-10-10",
+      "start_prec2": "2",
+      "gwno_a": "530",
+      "gwno_a_2nd": "",
+      "gwno_b": "",
+      "gwno_b_2nd": "",
+      "gwno_loc": "530",
+      "region": "4",
+      "version": "26.1"
+    }
+  ]
+}

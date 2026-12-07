@@ -1,0 +1,42 @@
+{
+  "TotalCount": 1821,
+  "TotalPages": 1821,
+  "PreviousPageUrl": null,
+  "NextPageUrl": "https://ucdpapi.pcr.uu.se/api/nonstate/26.1?pagesize=1&page=1",
+  "Result": [
+    {
+      "conflict_id": "10066",
+      "dyad_id": "10676",
+      "org": "1",
+      "side_a_name": "Hizb-i Wahdat",
+      "side_a_name_fulltext": "Unity Party ",
+      "side_a_name_mothertongue": "Hizb-i Wahdat",
+      "side_a_id": "300",
+      "side_a_components": "",
+      "side_a_2nd": "",
+      "gwno_a_2nd": "",
+      "side_b_name": "Junbish-i Milli-yi Islami",
+      "side_b_name_fulltext": "National Islamic Movement",
+      "side_b_name_mothertongue": "Junbish-i Milli-yi Islami",
+      "side_b_id": "302",
+      "side_b_components": "",
+      "side_b_2nd": "",
+      "gwno_b_2nd": "",
+      "start_date": "1995-02-20",
+      "start_prec": "2",
+      "start_date2": "1998-03-15",
+      "start_prec2": "2",
+      "ep_end": "1",
+      "ep_end_date": "1998-03-19",
+      "ep_end_prec": "1",
+      "year": "1998",
+      "best_fatality_estimate": "101",
+      "low_fatality_estimate": "101",
+      "high_fatality_estimate": "101",
+      "location": "Afghanistan",
+      "gwno_location": "700",
+      "region": "3",
+      "version": "26.1"
+    }
+  ]
+}

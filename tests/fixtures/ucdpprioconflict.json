@@ -1,0 +1,38 @@
+{
+  "TotalCount": 2816,
+  "TotalPages": 2816,
+  "PreviousPageUrl": null,
+  "NextPageUrl": "https://ucdpapi.pcr.uu.se/api/ucdpprioconflict/26.1?pagesize=1&page=1",
+  "Result": [
+    {
+      "conflict_id": "11342",
+      "location": "India",
+      "side_a": "Government of India",
+      "side_a_Id": "141",
+      "side_a_2nd": "",
+      "side_b": "GNLA",
+      "side_b_Id": "1163",
+      "side_b_2nd": "",
+      "incompatibility": "1",
+      "territory_name": "Garoland",
+      "year": "2012",
+      "intensity_level": "1",
+      "cumulative_intensity": "0",
+      "type_of_conflict": "3",
+      "start_date": "1997-05-29",
+      "start_prec": "1",
+      "start_date2": "2012-11-15",
+      "start_prec2": "1",
+      "ep_end": "1",
+      "ep_end_date": "2012-12-21",
+      "ep_end_prec": "",
+      "gwno_a": "750",
+      "gwno_a_2nd": "",
+      "gwno_b": "",
+      "gwno_b_2nd": "",
+      "gwno_loc": "750",
+      "region": "3",
+      "version": "26.1"
+    }
+  ]
+}
