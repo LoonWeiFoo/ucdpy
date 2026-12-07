@@ -5,7 +5,7 @@ from unittest.mock import MagicMock
 import pandas as pd
 import pytest
 
-from ucdp_toolkit import UCDPAuthError, UCDPClient, UCDPRateLimitError, UCDPRequestError
+from ucdpy import UCDPAuthError, UCDPClient, UCDPRateLimitError, UCDPRequestError
 
 
 def fake_response(status=200, payload=None):

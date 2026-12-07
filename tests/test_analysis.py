@@ -3,7 +3,7 @@ from unittest.mock import MagicMock
 import pandas as pd
 import pytest
 
-from ucdp_toolkit import events_near, fatalities_per_100k, monthly_fatalities, top_actors
+from ucdpy import events_near, fatalities_per_100k, monthly_fatalities, top_actors
 
 
 @pytest.fixture

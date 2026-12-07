@@ -24,7 +24,7 @@ UCDP API Filters (v26.1, CAA 7 Dec)
 3. dyadic 
 | Filter | Type | Multiple | Notes |
 | --- | --- | --- | --- |
-| Dyad | int |  |  |
+| Dyad | int | yes |  |
 | Conflict | int | yes | Conflict id (tested) |
 | Country | int | yes | Gleditsch and Ward country codes, the location of incompatibility |
 | Year | int | yes | YYYY |
@@ -33,7 +33,7 @@ UCDP API Filters (v26.1, CAA 7 Dec)
 #dyad = actor_id variable
 #Blank row filters on conflict_id
 
-4. battledeaths nonstate 
+4. battledeaths  
 | Filter | Type | Multiple | Notes |
 | --- | --- | --- | --- |
 | Dyad | int |  |  |
