@@ -27,3 +27,9 @@
 .. automodule:: ucdpy.exceptions
    :members:
 ```
+## Citation
+
+```{eval-rst}
+.. automodule:: ucdpy.citation
+   :members: cite
+```

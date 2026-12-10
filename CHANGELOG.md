@@ -11,3 +11,4 @@ The format follows Keep a Changelog, and the project uses Semantic Versioning.
 - Filter validation (`validate_filters`) run before every request, with a "did you mean" suggestion; `validate=False` to skip it.
 - Analysis helpers: `monthly_fatalities`, `fatalities_per_100k`, `top_actors`, `events_near`, `world_bank_indicator`.
 - Offline test suite using saved API responses, Sphinx docs and a vignette notebook.
+- `cite()` returns the references to cite for each UCDP resource and version.

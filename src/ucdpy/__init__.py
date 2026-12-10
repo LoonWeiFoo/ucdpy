@@ -4,9 +4,11 @@ from .analysis import events_near, fatalities_per_100k, monthly_fatalities, top_
 from .client import UCDPClient
 from .exceptions import InvalidFilterError, UCDPAuthError, UCDPError, UCDPRateLimitError, UCDPRequestError
 from .filters import FILTERS, validate_filters
+from .citation import cite
 
 __all__ = [
     "UCDPClient",
+    "cite",
     "monthly_fatalities",
     "fatalities_per_100k",
     "top_actors",
