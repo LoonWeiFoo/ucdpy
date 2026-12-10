@@ -40,3 +40,17 @@
 .. automodule:: ucdpy.tidy
    :members: tidy, snake_case
 ```
+
+## Cache
+
+```{eval-rst}
+.. automodule:: ucdpy.cache
+   :members: ResponseCache, default_cache_dir
+```
+
+## DuckDB export
+
+```{eval-rst}
+.. automodule:: ucdpy.storage
+   :members: save_to_duckdb, query_duckdb
+```

@@ -14,3 +14,5 @@ The format follows Keep a Changelog, and the project uses Semantic Versioning.
 - `cite()` returns the references to cite for each UCDP resource and version.
 - `tidy()` converts records to analysis-ready DataFrames: snake_case names, parsed dates, and `Int64` year and fatality columns. Used by every endpoint.
 - `as_frame=False` on `fetch()` and every endpoint returns UCDP's raw records instead of a DataFrame.
+- Optional on-disk response cache (cache=True), max_requests budget, request_delay, timeout retries with Retry-After, UCDPNotFoundError
+- Optional DuckDB export: save_to_duckdb() and query_duckdb() (install with ucdpy[duckdb])

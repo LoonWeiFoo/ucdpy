@@ -14,6 +14,7 @@ from .exceptions import (
 from .filters import FILTERS, validate_filters
 from .tidy import tidy
 from .citation import cite
+from .storage import query_duckdb, save_to_duckdb
 
 __all__ = [
     "UCDPClient",
@@ -33,5 +34,7 @@ __all__ = [
     "UCDPNotFoundError",
     "ResponseCache",
     "InvalidFilterError",
+    "save_to_duckdb",
+    "query_duckdb"
 ]
 __version__ = "0.1.0"

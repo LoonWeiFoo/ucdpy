@@ -24,6 +24,10 @@ From TestPyPI. Add PyPI as an extra index so that `pandas` and `requests` can be
 pip install -i https://test.pypi.org/simple/ --extra-index-url https://pypi.org/simple/ ucdpy
 ```
 
+```bash
+pip install "ucdpy[duckdb]"   # optional: DuckDB export
+```
+
 Requires Python 3.10 or later.
 
 ## Getting a UCDP access token
@@ -77,6 +81,7 @@ UCDP identifies countries by **Gleditsch & Ward codes**, not by names or ISO cod
 - **Versions:** UCDP requires a dataset version on every call. The default is `26.1`; pass `version=` per client or per call to pin an analysis. Candidate releases such as `26.0.10` also work.
 - **Quota-aware:** UCDP allows 5,000 requests a day, and failed requests count too. Only server errors (5xx) are retried, at most twice, with exponential backoff. 401, 403 and 429 responses raise immediately, and `client.requests_made` counts every request sent.
 - **Errors:** `UCDPAuthError` (token missing or rejected), `UCDPRateLimitError` (quota reached) and `UCDPRequestError` (anything else) all inherit from `UCDPError`.
+- **DuckDB export** (optional): save_to_duckdb() keeps several pulls in one local file; query_duckdb() runs SQL across them
 
 ### Analysis layer
 
