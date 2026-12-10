@@ -1,48 +1,47 @@
-<!--
-  Replace "ucdp-toolkit" / "ucdp_toolkit" with your package's real name if it differs.
-  Remaining TODOs: course code, and the chart (run examples/kenya_monthly_fatalities.py with your token).
--->
-
 # ucdpy (ucdp toolkit for python)
-
-**A Python client for the Uppsala Conflict Data Program (UCDP) API, plus a deterministic analysis layer for conflict data.**
-
 ![Python](https://img.shields.io/badge/python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white)
 ![License](https://img.shields.io/badge/license-MIT-green?style=flat-square)
 ![Tests](https://github.com/YOUR-HANDLE/ucdp-toolkit/actions/workflows/ci.yml/badge.svg)
 <!-- After publishing to PyPI: ![PyPI](https://img.shields.io/pypi/v/ucdp-toolkit?style=flat-square) -->
+**A Python client for the Uppsala Conflict Data Program (UCDP) API that returns tidy pandas DataFrames, with a small analysis layer on top.**
 
-UCDP is one of the most widely used sources of data on organised violence, but its API had no Python client. Researchers ended up writing the same authentication, pagination and JSON-flattening code over and over. `ucdp-toolkit` handles that and returns tidy `pandas` DataFrames. On top of the client sits an analysis layer that joins UCDP events with World Bank data. Every output is plain arithmetic on published fields; no model classifies events.
 
-> Built as the final project for Modern Data Structures, Columbia University, Fall 2026.
+UCDP publishes some of the most widely used data on organised violence, including the Georeferenced Event Dataset (GED), with more than 400,000 events since 1989. Its REST API has needed an access token since 2025, and it had no Python client. `ucdpy` handles the token, pagination, filter checking and JSON flattening, so a single function call returns a DataFrame.
 
----
+> Final project for Modern Data Structures (QMSS G5072), Columbia University, Fall 2026.
 
-## ✨ Features
+## Installation
 
-- **Authenticated access**: reads your UCDP token from `UCDP_API_TOKEN` and sends it in the `x-ucdp-access-token` header, so it never sits in code
-- **Automatic pagination**: follows `NextPageUrl` until the last page and returns one DataFrame
-- **Typed, documented endpoints**:
-  - `get_events()`: UCDP Georeferenced Event Dataset (GED); filters by country, date range, type of violence, actor or dyad. Dates are parsed and violence types labelled.
-  - `get_conflicts()`: UCDP/PRIO Armed Conflict Dataset (conflict-years)
-  - `get_battle_deaths()`: battle-related deaths (dyad-years)
-  - `get_nonstate()` and `get_onesided()`: non-state conflict and one-sided violence
-  - `fetch()`: any other UCDP resource, with filters passed through as UCDP spells them
-- **Analysis layer**:
-  - `monthly_fatalities()`: events and best-estimate deaths per month, split by type of violence, with zero-filled months ready for plotting or time-series models
-  - `fatalities_per_100k()`: joins annual UCDP deaths with World Bank population (`SP.POP.TOTL`) to give a comparable fatality rate
-  - `top_actors()`: actors ranked by fatalities in events they were party to, on either side
-  - `events_near()`: events within a radius of a point (great-circle distance), a building block for measuring conflict exposure around survey respondents
-  - `world_bank_indicator()`: any World Bank indicator for one country, for your own joins
-- **Quota-aware**: a dataset version can be set per call (UCDP publishes a new release every year), retries for server errors are capped, and `client.requests_made` tracks usage against UCDP's daily limit of 5,000 requests, which counts failed requests too
-- **Tested**: 15 unit tests with mocked HTTP responses run in CI on Python 3.10 and 3.12, offline and without using any quota
-
-## 🚀 Quickstart
+From GitHub:
 
 ```bash
-pip install git+https://github.com/YOUR-HANDLE/ucdp-toolkit
-export UCDP_API_TOKEN="your-token"   # request one by email from UCDP (see their API docs)
+pip install git+https://github.com/LoonWeiFoo/ucdpy
 ```
+
+From TestPyPI. Add PyPI as an extra index so that `pandas` and `requests` can be found:
+
+```bash
+pip install -i https://test.pypi.org/simple/ --extra-index-url https://pypi.org/simple/ ucdpy
+```
+
+Requires Python 3.10 or later.
+
+## Getting a UCDP access token
+
+Every request to the UCDP API needs a free access token.
+
+1. Email the API maintainer listed on the [UCDP API page](https://ucdp.uu.se/apidocs/). Give your name, your affiliation and a short description of how you plan to use the data. Requests are answered within 3–5 working days.
+2. Store the token in an environment variable, never in code. On macOS or Linux, add this line to `~/.zshrc` or `~/.bashrc`, then open a new terminal:
+
+   ```bash
+   export UCDP_TOKEN="your-token-here"
+   ```
+
+3. To check that it is set without printing it, run `echo ${#UCDP_TOKEN}`. It prints the token's length, or 0 if the variable is not set.
+
+`UCDPClient()` reads `UCDP_TOKEN` automatically. If the variable is missing, it raises `UCDPAuthError` with instructions. If a token leaks, ask the maintainer to revoke it and issue a new one.
+
+## 🚀 Quickstart
 
 ```python
 from ucdp_toolkit import UCDPClient, monthly_fatalities, fatalities_per_100k
@@ -54,35 +53,58 @@ monthly = monthly_fatalities(events)                     # month × type of viol
 rates = fatalities_per_100k(events, iso3="KEN")          # joined to World Bank population
 ```
 
-UCDP filters countries by **Gleditsch & Ward codes**, not names. For example, Kenya is 501.
+UCDP identifies countries by **Gleditsch & Ward codes**, not by names or ISO codes. For example, Sudan is 625 and Kenya is 501.
 
-### Example: Kenya, 2010 onward
+## ✨ Features
 
-[`examples/kenya_monthly_fatalities.py`](examples/kenya_monthly_fatalities.py) fetches every GED event for Kenya since 2010, then produces the monthly series by type of violence, the annual rate per 100,000 and the five deadliest actors, and plots the chart below.
+### Client (`UCDPClient`)
+- **Authenticated access**: reads your UCDP token from `UCDP_API_TOKEN` and sends it in the `x-ucdp-access-token` header, so it never sits in code
+- **Automatic pagination**: follows `NextPageUrl` until the last page and returns one DataFrame
 
+- **Typed, documented endpoints**:
+| Method | UCDP resource | Unit |
+| --- | --- | --- |
+| `get_events()` | `gedevents` (GED) | event |
+| `get_conflicts()` | `ucdpprioconflict` (UCDP/PRIO Armed Conflict) | conflict-year |
+| `get_battle_deaths()` | `battledeaths` | dyad-year |
+| `get_nonstate()` | `nonstate` | conflict-year |
+| `get_onesided()` | `onesided` | actor-year |
+| `fetch(resource, **filters)` | any resource, including `dyadic` and `organizedviolencecy` | as published |
+
+- **Pagination:** follows UCDP's `NextPageUrl` until the last page and returns one DataFrame.
+- **Filter validation:** UCDP silently ignores a misspelt filter and returns the whole dataset. In testing, `Countryy=625` returned all 417,968 GED events. `ucdpy` checks every filter name, type and value against UCDP's documented filters before sending a request, and suggests the closest name for a typo. See [`docs/filters.md`](docs/filters.md).
+- **Tidy output:** dates are parsed, and GED rows get a readable `violence_label` (state-based, non-state or one-sided).
+- **Versions:** UCDP requires a dataset version on every call. The default is `26.1`; pass `version=` per client or per call to pin an analysis. Candidate releases such as `26.0.10` also work.
+- **Quota-aware:** UCDP allows 5,000 requests a day, and failed requests count too. Only server errors (5xx) are retried, at most twice, with exponential backoff. 401, 403 and 429 responses raise immediately, and `client.requests_made` counts every request sent.
+- **Errors:** `UCDPAuthError` (token missing or rejected), `UCDPRateLimitError` (quota reached) and `UCDPRequestError` (anything else) all inherit from `UCDPError`.
+
+### Analysis layer
+
+All of these are plain pandas and NumPy arithmetic on fields that UCDP publishes, so every number can be traced back to UCDP records.
+
+- `monthly_fatalities(events)`: events and best-estimate deaths per month, split by type of violence, with empty months filled with zeros.
+- `top_actors(events, n)`: actors ranked by fatalities in the events they took part in, on either side.
+- `events_near(events, lat, lon, radius_km)`: events within a great-circle radius of a point.
+- `fatalities_per_100k(events, iso3)`: annual deaths per 100,000 people, joined to World Bank population (`SP.POP.TOTL`).
+- `world_bank_indicator(iso3, indicator)`: any World Bank indicator for one country.
+
+## Testing
+
+```bash
+uv sync
+uv run pytest -v
+```
+
+The tests use saved API responses and mocked HTTP, so they run offline and without a token.
+
+## Examples
+
+- [`examples/kenya_monthly_fatalities.py`](examples/kenya_monthly_fatalities.py): GED events for Kenya since 2010, the monthly series, the annual rate per 100,000 and the five deadliest actors, with a chart.
+- Vignette notebook: *link to be added*.
+- Documentation site: *Read the Docs link to be added*.
 <!-- TODO: run the example with your token, commit docs/img/kenya_monthly_fatalities.png, then uncomment:
 <p align="center"><img src="docs/img/kenya_monthly_fatalities.png" alt="Kenya monthly conflict fatalities by type of violence" width="85%"></p>
 -->
-
-## 🗂️ Repository structure
-
-```
-ucdp-toolkit/
-├── src/ucdp_toolkit/
-│   ├── __init__.py
-│   ├── client.py          # auth, retries, pagination, typed endpoints
-│   ├── analysis.py        # monthly series, World Bank join, actor ranking, distance filter
-│   └── exceptions.py      # auth / rate-limit / request errors
-├── tests/
-│   ├── test_client.py     # pagination, filters, versioning, error handling (mocked HTTP)
-│   └── test_analysis.py   # every analysis function against a small fixture
-├── examples/
-│   └── kenya_monthly_fatalities.py
-├── docs/img/
-├── .github/workflows/ci.yml
-├── pyproject.toml
-└── LICENSE
-```
 
 ## 🧠 Design decisions
 
@@ -100,13 +122,34 @@ ucdp-toolkit/
 - [ ] Publish to PyPI
 - [ ] Reuse the collection pipeline for a study of conflict exposure and political attitudes in Kenya (Afrobarometer + `events_near`)
 
-## 📄 Citation & data
+## Prior art
 
-Data are provided by the Uppsala Conflict Data Program (UCDP) and the World Bank. If you use UCDP data, cite the relevant UCDP dataset papers as UCDP's terms require. This package is not affiliated with UCDP or the World Bank.
+[`ucdp.api`](https://github.com/guyschvitz/ucdp.api) is an R client for the same API. It downloads complete datasets only. `ucdpy` adds server-side filtering with validation, pandas output, quota-aware retries and the analysis functions.
+
+## 📄 Data License & Citation
+
+Data retrieved with `ucdpy` comes from the Uppsala Conflict Data Program and is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). You may reuse it with attribution. Cite the publications listed for each dataset on the [UCDP Download Center](https://ucdp.uu.se/downloads/):
+
+| Resource | Cite |
+| --- | --- |
+| All v26.1 datasets | Davies, Pettersson & Öberg (2026). Organized violence 1989–2025, and violent political protests. *Journal of Peace Research*. doi:10.1093/jopres/xjag046 |
+| `gedevents`, `organizedviolencecy` | also Sundberg & Melander (2013). Introducing the UCDP Georeferenced Event Dataset. *Journal of Peace Research* 50(4). |
+| `ucdpprioconflict` | also Gleditsch et al. (2002). Armed Conflict 1946–2001: A New Dataset. *Journal of Peace Research* 39(5). |
+| `dyadic` | also Harbom, Melander & Wallensteen (2008). Dyadic Dimensions of Armed Conflict, 1946–2007. *Journal of Peace Research* 45(5). |
+| `onesided` | also Eck & Hultman (2007). Violence Against Civilians in War. *Journal of Peace Research* 44(2). |
+| `nonstate` | also Sundberg, Eck & Kreutz (2012). Introducing the UCDP Non-State Conflict Dataset. *Journal of Peace Research* 49(2). |
+| `battledeaths` | Davies, Pettersson & Öberg (2026) only |
+| GED candidate versions (e.g. 26.0.10) | Hegre et al. (2020). Introducing the UCDP Candidate Events Dataset. *Research & Politics*. |
+
+World Bank data used by `fatalities_per_100k` and `world_bank_indicator` is licensed under CC BY 4.0. Source: World Bank, World Development Indicators.
+
+The saved API responses in `tests/fixtures/` are small extracts of UCDP data, included under the same licence.
+
+`ucdpy` is not affiliated with or endorsed by UCDP or the World Bank.
 
 ## License
 
-MIT © Loon Wei Foo
+The code is released under the [MIT License](LICENSE). Data downloaded through `ucdpy` remains under its providers' licences.
 
 ---
 <sub>Part of [Loon Wei Foo's portfolio](https://github.com/YOUR-HANDLE) · conflict data, political economy, defence policy</sub>
