@@ -1,0 +1,13 @@
+# Changelog
+
+All notable changes to this project are documented here.
+The format follows Keep a Changelog, and the project uses Semantic Versioning.
+
+## [0.1.0] - 2026-12-14
+
+### Added
+- `UCDPClient` with `fetch()` plus `get_events`, `get_conflicts`, `get_battle_deaths`, `get_nonstate` and `get_onesided`.
+- Automatic pagination via `NextPageUrl`.
+- Filter validation (`validate_filters`) run before every request, with a "did you mean" suggestion; `validate=False` to skip it.
+- Analysis helpers: `monthly_fatalities`, `fatalities_per_100k`, `top_actors`, `events_near`, `world_bank_indicator`.
+- Offline test suite using saved API responses, Sphinx docs and a vignette notebook.
