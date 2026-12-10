@@ -113,12 +113,12 @@ The tests use saved API responses and mocked HTTP, so they run offline and witho
 - **Deterministic, not LLM-based.** The analysis layer only aggregates, joins and measures distances on fields UCDP publishes. Every number can be traced back to UCDP records and reproduced exactly, which matters for policy work, where an analyst has to defend each figure.
 - **Respecting the quota.** UCDP allows 5,000 requests a day, and failed requests count. So retries are capped at two and only cover server errors, pagination follows UCDP's own `NextPageUrl` rather than guessing page counts, and the client tracks the requests it has made.
 - **Versions are explicit.** UCDP republishes its datasets every year, and figures can change between releases. The version is a parameter, so analyses can be pinned and reproduced.
-- **Next with more time:** accept country names as well as Gleditsch & Ward codes, cache responses on disk to save quota, and validate columns with a schema so changes in UCDP's output fail loudly.
+- **Caching, with expiry only for candidate data.** Caching is optional (`UCDPClient(cache=True)`): each response is saved as a JSON file named by a hash of its URL, so repeating a query costs no quota. Yearly releases such as `26.1` never change, so they are kept until `clear_cache()`. Candidate releases such as `26.0.10` expire after seven days (`candidate_ttl`). Because the version is part of the URL, a new release never collides with an old one; the expiry is a safety net in case UCDP revises a candidate release in place. I chose this over never expiring (risks stale candidate data), never caching candidates (spends quota on every rerun) and expiring everything (re-downloads data that cannot change).
 
 ## 🔭 Roadmap
 
 - [ ] Accept country names or ISO3 codes, converted to Gleditsch & Ward codes automatically
-- [ ] On-disk response caching to save quota during repeat analyses
+- [x] On-disk response caching to save quota during repeat analyses
 - [ ] Publish to PyPI
 - [ ] Reuse the collection pipeline for a study of conflict exposure and political attitudes in Kenya (Afrobarometer + `events_near`)
 
