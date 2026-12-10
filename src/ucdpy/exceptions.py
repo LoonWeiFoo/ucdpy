@@ -14,7 +14,19 @@ class UCDPRateLimitError(UCDPError):
 
 
 class UCDPRequestError(UCDPError):
-    """Any other failed request (bad parameters, server error, network error)."""
+    """Any other failed request (bad parameters, server error, network error).
+
+    ``status_code`` holds the HTTP status, or ``None`` when no response came back
+    (timeouts, connection errors).
+    """
+
+    def __init__(self, message: str, status_code: int | None = None) -> None:
+        super().__init__(message)
+        self.status_code = status_code
+
+
+class UCDPNotFoundError(UCDPRequestError):
+    """HTTP 404: usually a misspelt resource name or a version UCDP doesn't have."""
 
 
 class InvalidFilterError(UCDPError, ValueError):

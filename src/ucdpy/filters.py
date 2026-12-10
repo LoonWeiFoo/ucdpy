@@ -165,5 +165,11 @@ def validate_filters(resource, filters) -> dict:
         #Preserve single value vs list of normalized values
         normalized[official_name] = cleaned_items if isinstance(raw_val, (list, tuple)) else cleaned_items[0]
 
-    #4. Return filters with official key casing
+    #4. Cross-filter check: a date range must not run backwards.
+    #   ISO dates (YYYY-MM-DD) sort correctly as plain strings.
+    start, end = normalized.get("StartDate"), normalized.get("EndDate")
+    if start and end and start > end:
+        raise InvalidFilterError(f"StartDate {start!r} is after EndDate {end!r}.")
+
+    #5. Return filters with official key casing
     return normalized
