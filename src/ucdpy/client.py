@@ -11,6 +11,7 @@ import requests
 
 from .exceptions import UCDPAuthError, UCDPRateLimitError, UCDPRequestError
 from .filters import validate_filters
+from .tidy import tidy
 
 BASE_URL = "https://ucdpapi.pcr.uu.se/api"
 DEFAULT_VERSION = "26.1"  # UCDP releases a new version every year; override per client or per call
@@ -89,8 +90,13 @@ class UCDPClient:
         raise UCDPRequestError(f"Gave up on {url} after {self.max_retries + 1} attempts.")
 
     def fetch(
-        self, resource: str, version: str | None = None, validate: bool = True, **filters
-    ) -> pd.DataFrame:
+        self,
+        resource: str,
+        version: str | None = None,
+        validate: bool = True,
+        as_frame: bool = True,
+        **filters,
+    ) -> pd.DataFrame | list[dict]:
         """Fetch every page of ``resource`` matching ``filters`` as one DataFrame.
 
         Filters use UCDP's names (e.g. ``Country``, ``StartDate``, ``TypeOfViolence``),
@@ -99,6 +105,9 @@ class UCDPClient:
         UCDP silently ignores a misspelt filter and returns unfiltered data. Pass
         ``validate=False`` to send filters unchecked (e.g. a filter UCDP added after
         this release).
+
+        By default the rows are returned as a tidy DataFrame (see :func:`ucdpy.tidy.tidy`).
+        Pass ``as_frame=False`` to get UCDP's raw records, a list of dicts, unchanged.
 
         Raises
         ------
@@ -126,7 +135,7 @@ class UCDPClient:
             payload = self._get(payload["NextPageUrl"])
             rows.extend(payload.get("Result", []))
 
-        return pd.DataFrame(rows)
+        return tidy(rows) if as_frame else rows
 
     # ------------------------------------------------------- typed endpoints
     def get_events(
@@ -138,16 +147,19 @@ class UCDPClient:
         actor: int | Iterable[int] | None = None,
         dyad: int | Iterable[int] | None = None,
         version: str | None = None,
-    ) -> pd.DataFrame:
+        as_frame: bool = True,
+    ) -> pd.DataFrame | list[dict]:
         """Georeferenced events from UCDP GED (``gedevents``).
 
         ``country`` takes Gleditsch & Ward codes (e.g. Kenya = 501).
         ``start``/``end`` are ``"YYYY-MM-DD"``. ``type_of_violence``: 1 state-based,
-        2 non-state, 3 one-sided. Dates are parsed and a readable violence label is added.
+        2 non-state, 3 one-sided. The DataFrame is tidied and gets a readable
+        ``violence_label`` column. ``as_frame=False`` returns the raw records instead.
         """
         df = self.fetch(
             "gedevents",
             version,
+            as_frame=as_frame,
             Country=country,
             StartDate=start,
             EndDate=end,
@@ -155,27 +167,37 @@ class UCDPClient:
             Actor=actor,
             Dyad=dyad,
         )
-        if df.empty:
+        if not as_frame or df.empty:
             return df
-        for col in ("date_start", "date_end"):
-            if col in df:
-                df[col] = pd.to_datetime(df[col], errors="coerce")
         if "type_of_violence" in df:
             df["violence_label"] = df["type_of_violence"].map(TYPE_OF_VIOLENCE)
         return df
 
-    def get_conflicts(self, country=None, year=None, version=None) -> pd.DataFrame:
+    def get_conflicts(self, country=None, year=None, version=None, as_frame=True):
         """Conflict-years from the UCDP/PRIO Armed Conflict Dataset (``ucdpprioconflict``)."""
-        return self.fetch("ucdpprioconflict", version, Country=country, Year=year)
+        return self.fetch("ucdpprioconflict", version, as_frame=as_frame, Country=country, Year=year)
 
-    def get_battle_deaths(self, country=None, year=None, version=None) -> pd.DataFrame:
+    def get_dyads(self, country=None, year=None, version=None, as_frame=True):
+        """Dyad-years from the UCDP Dyadic Dataset (``dyadic``)."""
+        return self.fetch("dyadic", version, as_frame=as_frame, Country=country, Year=year)
+
+    def get_battle_deaths(self, country=None, year=None, version=None, as_frame=True):
         """Dyad-year battle-related deaths (``battledeaths``)."""
-        return self.fetch("battledeaths", version, Country=country, Year=year)
+        return self.fetch("battledeaths", version, as_frame=as_frame, Country=country, Year=year)
 
-    def get_nonstate(self, country=None, year=None, version=None) -> pd.DataFrame:
+    def get_nonstate(self, country=None, year=None, version=None, as_frame=True):
         """Non-state conflict-years (``nonstate``)."""
-        return self.fetch("nonstate", version, Country=country, Year=year)
+        return self.fetch("nonstate", version, as_frame=as_frame, Country=country, Year=year)
 
-    def get_onesided(self, country=None, year=None, version=None) -> pd.DataFrame:
+    def get_onesided(self, country=None, year=None, version=None, as_frame=True):
         """One-sided violence dyad-years (``onesided``)."""
-        return self.fetch("onesided", version, Country=country, Year=year)
+        return self.fetch("onesided", version, as_frame=as_frame, Country=country, Year=year)
+
+    def get_organized_violence(self, country=None, year=None, version=None, as_frame=True):
+        """Country-year totals of all organized violence (``organizedviolencecy``).
+
+        ``country`` takes Gleditsch & Ward codes like the other methods. This resource
+        filters codes with ``Country_Id`` (its ``Country`` filter takes names), so the
+        code is sent as ``Country_Id``.
+        """
+        return self.fetch("organizedviolencecy", version, as_frame=as_frame, Country_Id=country, Year=year)

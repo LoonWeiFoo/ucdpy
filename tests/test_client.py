@@ -116,3 +116,21 @@ def test_validate_false_sends_filters_unchecked():
 def test_invalid_filter_error_is_a_ucdp_error():
     assert issubclass(InvalidFilterError, UCDPError)
     assert issubclass(InvalidFilterError, ValueError)
+
+#For the endpoints
+
+def test_new_endpoints_hit_the_right_resources():
+    empty = {"NextPageUrl": "", "Result": []}
+    client, session = make_client([fake_response(payload=empty), fake_response(payload=empty)])
+    client.get_dyads(country=625)
+    assert "/dyadic/" in session.get.call_args_list[0].args[0]
+    client.get_organized_violence(country=625, year=2020)
+    assert "/organizedviolencecy/" in session.get.call_args_list[1].args[0]
+    assert session.get.call_args_list[1].kwargs["params"]["Country_Id"] == "625"
+
+
+def test_as_frame_false_returns_raw_records():
+    payload = {"NextPageUrl": "", "Result": [event(1)]}
+    client, _ = make_client([fake_response(payload=payload)])
+    raw = client.get_events(as_frame=False)
+    assert raw == [event(1)]  # untouched: dates still strings, no violence_label

@@ -4,6 +4,7 @@ from .analysis import events_near, fatalities_per_100k, monthly_fatalities, top_
 from .client import UCDPClient
 from .exceptions import InvalidFilterError, UCDPAuthError, UCDPError, UCDPRateLimitError, UCDPRequestError
 from .filters import FILTERS, validate_filters
+from .tidy import tidy
 from .citation import cite
 
 __all__ = [
@@ -15,6 +16,7 @@ __all__ = [
     "events_near",
     "world_bank_indicator",
     "validate_filters",
+    "tidy",
     "FILTERS",
     "UCDPError",
     "UCDPAuthError",
