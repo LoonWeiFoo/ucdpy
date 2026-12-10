@@ -33,3 +33,10 @@
 .. automodule:: ucdpy.citation
    :members: cite
 ```
+
+## Tidy conversion
+
+```{eval-rst}
+.. automodule:: ucdpy.tidy
+   :members: tidy, snake_case
+```
