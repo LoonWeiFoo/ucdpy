@@ -44,9 +44,9 @@ Every request to the UCDP API needs a free access token.
 ## 🚀 Quickstart
 
 ```python
-from ucdp_toolkit import UCDPClient, monthly_fatalities, fatalities_per_100k
+from ucdpy import UCDPClient, monthly_fatalities, fatalities_per_100k
 
-client = UCDPClient()                                    # picks up UCDP_API_TOKEN
+client = UCDPClient()                                    # picks up UCDP_TOKEN
 events = client.get_events(country=501, start="2010-01-01")   # 501 = Kenya (Gleditsch & Ward code)
 
 monthly = monthly_fatalities(events)                     # month × type of violence
@@ -58,7 +58,7 @@ UCDP identifies countries by **Gleditsch & Ward codes**, not by names or ISO cod
 ## ✨ Features
 
 ### Client (`UCDPClient`)
-- **Authenticated access**: reads your UCDP token from `UCDP_API_TOKEN` and sends it in the `x-ucdp-access-token` header, so it never sits in code
+- **Authenticated access**: reads your UCDP token from `UCDP_TOKEN` and sends it in the `x-ucdp-access-token` header, so it never sits in code
 - **Automatic pagination**: follows `NextPageUrl` until the last page and returns one DataFrame
 
 - **Typed, documented endpoints**:

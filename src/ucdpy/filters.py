@@ -12,6 +12,8 @@ import datetime
 import difflib
 import re
 
+from .exceptions import InvalidFilterError
+
 FILTERS = {
     "gedevents": {
         "Id": {"type": int, "multiple": True},
@@ -74,8 +76,6 @@ FILTERS = {
 }
 
 
-class InvalidFilterError(ValueError):     # put this in exceptions.py later
-    """Raised when a filter name or value is not valid for a resource."""
 
 def validate_filters(resource, filters) -> dict:
     """Check user filters against the allowed-filter table.

@@ -1,8 +1,8 @@
-"""Exceptions raised by ucdp_toolkit."""
+"""Exceptions raised by ucdpy."""
 
 
 class UCDPError(Exception):
-    """Base class for all ucdp_toolkit errors."""
+    """Base class for all ucdpy errors."""
 
 
 class UCDPAuthError(UCDPError):
@@ -15,3 +15,11 @@ class UCDPRateLimitError(UCDPError):
 
 class UCDPRequestError(UCDPError):
     """Any other failed request (bad parameters, server error, network error)."""
+
+
+class InvalidFilterError(UCDPError, ValueError):
+    """A filter name or value is not valid for the resource.
+
+    Raised before any request is sent, so a typo costs no quota. Also a
+    ``ValueError``, because the problem is a bad argument value.
+    """

@@ -10,10 +10,11 @@ import pandas as pd
 import requests
 
 from .exceptions import UCDPAuthError, UCDPRateLimitError, UCDPRequestError
+from .filters import validate_filters
 
 BASE_URL = "https://ucdpapi.pcr.uu.se/api"
 DEFAULT_VERSION = "26.1"  # UCDP releases a new version every year; override per client or per call
-TOKEN_ENV_VAR = "UCDP_API_TOKEN"
+TOKEN_ENV_VAR = "UCDP_TOKEN"
 
 TYPE_OF_VIOLENCE = {1: "state-based", 2: "non-state", 3: "one-sided"}
 
@@ -33,7 +34,7 @@ class UCDPClient:
     Parameters
     ----------
     token : str, optional
-        UCDP access token. Defaults to the ``UCDP_API_TOKEN`` environment variable.
+        UCDP access token. Defaults to the ``UCDP_TOKEN`` environment variable.
     version : str
         Dataset version used when a method isn't given one (e.g. ``"26.1"``).
     pagesize : int
@@ -87,14 +88,34 @@ class UCDPClient:
             return resp.json()
         raise UCDPRequestError(f"Gave up on {url} after {self.max_retries + 1} attempts.")
 
-    def fetch(self, resource: str, version: str | None = None, **filters) -> pd.DataFrame:
+    def fetch(
+        self, resource: str, version: str | None = None, validate: bool = True, **filters
+    ) -> pd.DataFrame:
         """Fetch every page of ``resource`` matching ``filters`` as one DataFrame.
 
-        Filter names are passed through exactly as UCDP spells them
-        (e.g. ``Country``, ``StartDate``, ``TypeOfViolence``). ``None`` values are dropped.
+        Filters use UCDP's names (e.g. ``Country``, ``StartDate``, ``TypeOfViolence``),
+        in any letter case. ``None`` values are dropped. Before any request is sent,
+        the filters are checked with :func:`ucdpy.filters.validate_filters`, because
+        UCDP silently ignores a misspelt filter and returns unfiltered data. Pass
+        ``validate=False`` to send filters unchecked (e.g. a filter UCDP added after
+        this release).
+
+        Raises
+        ------
+        InvalidFilterError
+            If a filter name or value is not valid for ``resource``. No request is made.
         """
         url = f"{BASE_URL}/{resource}/{version or self.version}"
-        params = {k: _join(v) for k, v in filters.items() if v is not None}
+        supplied = {}
+        for name, value in filters.items():
+            if value is None:
+                continue
+            if isinstance(value, (range, set, frozenset)):
+                value = sorted(value)  # the validator accepts lists and tuples
+            supplied[name] = value
+        if validate:
+            supplied = validate_filters(resource, supplied)
+        params = {k: _join(v) for k, v in supplied.items()}
         params.update(pagesize=self.pagesize, page=0)
 
         rows: list[dict] = []

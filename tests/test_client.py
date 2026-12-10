@@ -5,7 +5,7 @@ from unittest.mock import MagicMock
 import pandas as pd
 import pytest
 
-from ucdpy import UCDPAuthError, UCDPClient, UCDPRateLimitError, UCDPRequestError
+from ucdpy import InvalidFilterError, UCDPAuthError, UCDPClient, UCDPError, UCDPRateLimitError, UCDPRequestError
 
 
 def fake_response(status=200, payload=None):
@@ -31,13 +31,13 @@ def make_client(responses):
 
 
 def test_missing_token_raises(monkeypatch):
-    monkeypatch.delenv("UCDP_API_TOKEN", raising=False)
+    monkeypatch.delenv("UCDP_TOKEN", raising=False)
     with pytest.raises(UCDPAuthError):
         UCDPClient()
 
 
 def test_token_read_from_env(monkeypatch):
-    monkeypatch.setenv("UCDP_API_TOKEN", "env-token")
+    monkeypatch.setenv("UCDP_TOKEN", "env-token")
     client = UCDPClient(session=MagicMock(headers={}))
     assert client.session.headers["x-ucdp-access-token"] == "env-token"
 
@@ -85,8 +85,34 @@ def test_http_errors_map_to_exceptions(status, exc):
 
 
 def test_server_error_is_retried_then_succeeds(monkeypatch):
-    monkeypatch.setattr("ucdp_toolkit.client.time.sleep", lambda s: None)
+    monkeypatch.setattr("ucdpy.client.time.sleep", lambda s: None)
     ok = fake_response(payload={"NextPageUrl": "", "Result": [event(1)]})
     client, session = make_client([fake_response(status=503), ok])
     assert len(client.get_events()) == 1
     assert client.requests_made == 2
+
+
+def test_bad_filter_is_rejected_before_any_request():
+    client, session = make_client([])
+    with pytest.raises(InvalidFilterError, match="Did you mean 'Country'"):
+        client.fetch("gedevents", Countryy=625)
+    session.get.assert_not_called()
+    assert client.requests_made == 0
+
+
+def test_filter_names_are_sent_in_official_spelling():
+    client, session = make_client([fake_response(payload={"NextPageUrl": "", "Result": []})])
+    client.fetch("ucdpprioconflict", country=625, year=range(2020, 2023))
+    params = session.get.call_args.kwargs["params"]
+    assert params["Country"] == "625" and params["Year"] == "2020,2021,2022"
+
+
+def test_validate_false_sends_filters_unchecked():
+    client, session = make_client([fake_response(payload={"NextPageUrl": "", "Result": []})])
+    client.fetch("gedevents", validate=False, NewFilter=1)
+    assert session.get.call_args.kwargs["params"]["NewFilter"] == "1"
+
+
+def test_invalid_filter_error_is_a_ucdp_error():
+    assert issubclass(InvalidFilterError, UCDPError)
+    assert issubclass(InvalidFilterError, ValueError)

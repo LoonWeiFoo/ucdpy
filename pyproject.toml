@@ -15,6 +15,7 @@ keywords = ["ucdp", "conflict-data", "political-science", "api-client"]
 
 [project.optional-dependencies]
 dev = ["pytest>=7", "matplotlib>=3.7"]
+docs = ["sphinx>=7", "furo", "myst-nb>=1"]
 
 [project.urls]
 Homepage = "https://github.com/LoonWeiFoo/ucdpy"
@@ -28,5 +29,8 @@ testpaths = ["tests"]
 
 [dependency-groups]
 dev = [
+    "ipykernel>=7.3.0",
+    "jupyterlab>=4.6.7",
+    "matplotlib>=3.10.9",
     "pytest>=9.2.0",
 ]

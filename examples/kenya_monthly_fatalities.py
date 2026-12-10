@@ -1,7 +1,7 @@
 """Kenya, 2010 onward: monthly fatalities by type of violence, plus the annual rate per 100k.
 
 Run with your token set:
-    export UCDP_API_TOKEN="..."
+    export UCDP_TOKEN="..."
     python examples/kenya_monthly_fatalities.py
 Writes docs/img/kenya_monthly_fatalities.png, the chart shown in the README.
 """
@@ -10,7 +10,7 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 
-from ucdp_toolkit import UCDPClient, fatalities_per_100k, monthly_fatalities, top_actors
+from ucdpy import UCDPClient, fatalities_per_100k, monthly_fatalities, top_actors
 
 KENYA_GW = 501  # Gleditsch & Ward code
 

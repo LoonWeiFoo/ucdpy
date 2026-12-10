@@ -1,8 +1,9 @@
-"""ucdp_toolkit: a Python client and analysis layer for the UCDP API."""
+"""ucdpy: a Python client and analysis layer for the UCDP API."""
 
 from .analysis import events_near, fatalities_per_100k, monthly_fatalities, top_actors, world_bank_indicator
 from .client import UCDPClient
-from .exceptions import UCDPAuthError, UCDPError, UCDPRateLimitError, UCDPRequestError
+from .exceptions import InvalidFilterError, UCDPAuthError, UCDPError, UCDPRateLimitError, UCDPRequestError
+from .filters import FILTERS, validate_filters
 
 __all__ = [
     "UCDPClient",
@@ -11,9 +12,12 @@ __all__ = [
     "top_actors",
     "events_near",
     "world_bank_indicator",
+    "validate_filters",
+    "FILTERS",
     "UCDPError",
     "UCDPAuthError",
     "UCDPRateLimitError",
     "UCDPRequestError",
+    "InvalidFilterError",
 ]
 __version__ = "0.1.0"
