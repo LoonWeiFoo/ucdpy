@@ -1,7 +1,7 @@
 # ucdpy (ucdp toolkit for python)
+[![tests](https://github.com/LoonWeiFoo/ucdpy/actions/workflows/ci.yml/badge.svg)](https://github.com/LoonWeiFoo/ucdpy/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white)
 ![License](https://img.shields.io/badge/license-MIT-green?style=flat-square)
-![Tests](https://github.com/YOUR-HANDLE/ucdp-toolkit/actions/workflows/ci.yml/badge.svg)
 <!-- After publishing to PyPI: ![PyPI](https://img.shields.io/pypi/v/ucdp-toolkit?style=flat-square) -->
 **A Python client for the Uppsala Conflict Data Program (UCDP) API that returns tidy pandas DataFrames, with a small analysis layer on top.**
 
