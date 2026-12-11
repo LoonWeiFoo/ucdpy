@@ -2,7 +2,7 @@
 [![tests](https://github.com/LoonWeiFoo/ucdpy/actions/workflows/ci.yml/badge.svg)](https://github.com/LoonWeiFoo/ucdpy/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white)
 ![License](https://img.shields.io/badge/license-MIT-green?style=flat-square)
-<!-- After publishing to PyPI: ![PyPI](https://img.shields.io/pypi/v/ucdp-toolkit?style=flat-square) -->
+<!-- After publishing to PyPI: ![PyPI](https://img.shields.io/pypi/v/ucdp?style=flat-square) -->
 **A Python client for the Uppsala Conflict Data Program (UCDP) API that returns tidy pandas DataFrames, with a small analysis layer on top.**
 
 
@@ -105,8 +105,8 @@ The tests use saved API responses and mocked HTTP, so they run offline and witho
 ## Examples
 
 - [`examples/kenya_monthly_fatalities.py`](examples/kenya_monthly_fatalities.py): GED events for Kenya since 2010, the monthly series, the annual rate per 100,000 and the five deadliest actors, with a chart.
-- Vignette notebook: *link to be added*.
-- Documentation site: *Read the Docs link to be added*.
+- Vignette notebook: [docs/vignette.ipynb](docs/vignette.ipynb), also rendered on the [documentation site](https://<project-name>.readthedocs.io/en/latest/vignette.html).
+- Documentation site: https://ucdpy.readthedocs.io
 <!-- TODO: run the example with your token, commit docs/img/kenya_monthly_fatalities.png, then uncomment:
 <p align="center"><img src="docs/img/kenya_monthly_fatalities.png" alt="Kenya monthly conflict fatalities by type of violence" width="85%"></p>
 -->

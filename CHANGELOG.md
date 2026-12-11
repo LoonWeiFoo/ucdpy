@@ -17,3 +17,4 @@ The format follows Keep a Changelog, and the project uses Semantic Versioning.
 - Optional on-disk response cache (cache=True), max_requests budget, request_delay, timeout retries with Retry-After, UCDPNotFoundError
 - Optional DuckDB export: save_to_duckdb() and query_duckdb() (install with ucdpy[duckdb])
 - GitHub Actions CI running the offline test suite on every push and pull request
+- Full numpy docstrings for all endpoints and analysis functions
