@@ -76,7 +76,7 @@ UCDP identifies countries by **Gleditsch & Ward codes**, not by names or ISO cod
 | `fetch(resource, **filters)` | any resource, including `dyadic` and `organizedviolencecy` | as published |
 
 - **Pagination:** follows UCDP's `NextPageUrl` until the last page and returns one DataFrame.
-- **Filter validation:** UCDP silently ignores a misspelt filter and returns the whole dataset. In testing, `Countryy=625` returned all 417,968 GED events. `ucdpy` checks every filter name, type and value against UCDP's documented filters before sending a request, and suggests the closest name for a typo. See [`docs/filters.md`](docs/filters.md).
+- **Filter validation:** UCDP silently ignores a misspelt filter and returns the whole dataset. In testing, `Countryy=625` returned all 417,968 GED events. `ucdpy` checks every filter name, type and value against UCDP's documented filters before sending a request, and suggests the closest name for a typo. See [`docs/filters.md`](https://ucdpy.readthedocs.io/en/latest/filters.html).
 - **Tidy output:** dates are parsed, and GED rows get a readable `violence_label` (state-based, non-state or one-sided).
 - **Versions:** UCDP requires a dataset version on every call. The default is `26.1`; pass `version=` per client or per call to pin an analysis. Candidate releases such as `26.0.10` also work.
 - **Quota-aware:** UCDP allows 5,000 requests a day, and failed requests count too. Only server errors (5xx) are retried, at most twice, with exponential backoff. 401, 403 and 429 responses raise immediately, and `client.requests_made` counts every request sent.
@@ -104,8 +104,8 @@ The tests use saved API responses and mocked HTTP, so they run offline and witho
 
 ## Examples
 
-- [`examples/kenya_monthly_fatalities.py`](examples/kenya_monthly_fatalities.py): GED events for Kenya since 2010, the monthly series, the annual rate per 100,000 and the five deadliest actors, with a chart.
-- Vignette notebook: [docs/vignette.ipynb](docs/vignette.ipynb), also rendered on the [documentation site](https://<project-name>.readthedocs.io/en/latest/vignette.html).
+- [`examples/kenya_monthly_fatalities.py`](https://github.com/LoonWeiFoo/ucdpy/blob/main/examples/kenya_monthly_fatalities.py): GED events for Kenya since 2010, the monthly series, the annual rate per 100,000 and the five deadliest actors, with a chart.
+- Vignette notebook: [docs/vignette.ipynb](https://github.com/LoonWeiFoo/ucdpy/blob/main/docs/vignette.ipynb), also rendered on the [documentation site](https://ucdpy.readthedocs.io/en/latest/vignette.html).
 - Documentation site: https://ucdpy.readthedocs.io
 <!-- TODO: run the example with your token, commit docs/img/kenya_monthly_fatalities.png, then uncomment:
 <p align="center"><img src="docs/img/kenya_monthly_fatalities.png" alt="Kenya monthly conflict fatalities by type of violence" width="85%"></p>
@@ -155,7 +155,7 @@ The saved API responses in `tests/fixtures/` are small extracts of UCDP data, in
 
 ## License
 
-The code is released under the [MIT License](LICENSE). Data downloaded through `ucdpy` remains under its providers' licences.
+[MIT License](https://github.com/LoonWeiFoo/ucdpy/blob/main/LICENSE). Data downloaded through `ucdpy` remains under its providers' licences.
 
 ---
 <sub>Part of [Loon Wei Foo's portfolio](https://github.com/YOUR-HANDLE) · conflict data, political economy, defence policy</sub>
