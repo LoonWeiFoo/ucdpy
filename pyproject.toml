@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ucdpy"
-version = "0.1.0"
+version = "0.1.0.post1"
 description = "Python client for the UCDP conflict data API, with a deterministic analysis layer"
 readme = "README.md"
 requires-python = ">=3.10"
