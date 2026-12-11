@@ -126,3 +126,12 @@ def test_404_raises_not_found_with_status_code():
 def test_start_date_after_end_date_is_rejected():
     with pytest.raises(InvalidFilterError, match="after EndDate"):
         validate_filters("gedevents", {"StartDate": "2025-12-31", "EndDate": "2025-01-01"})
+
+
+def test_repeated_server_errors_give_up_after_max_retries(monkeypatch):
+    monkeypatch.setattr("ucdpy.client.time.sleep", lambda s: None)
+    client, session = make_client([fake_response(status=500)] * 3, max_retries=2)
+    with pytest.raises(UCDPRequestError) as excinfo:
+        client.get_conflicts()
+    assert session.get.call_count == 3  # the first try plus 2 retries, then it stops
+    assert excinfo.value.status_code == 500

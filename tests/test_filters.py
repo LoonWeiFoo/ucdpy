@@ -71,3 +71,27 @@ def test_duplicate_filter_names_different_case_rejected():
 def test_filter_from_different_resource_rejected():
     with pytest.raises(InvalidFilterError, match="Invalid filter"):
         validate_filters("onesided", {"Geography": "x"})
+
+# Parameterized conversion tests
+
+@pytest.mark.parametrize(
+    "filters, expected",
+    [
+        ({"country": 625}, {"Country": 625}),
+        ({"COUNTRY": [625, 626]}, {"Country": [625, 626]}),
+        ({"typeofviolence": (1, 3)}, {"TypeOfViolence": [1, 3]}),
+        ({"StartDate": datetime.date(2025, 1, 15)}, {"StartDate": "2025-01-15"}),
+    ],
+)
+def test_filters_are_normalised(filters, expected):
+    assert validate_filters("gedevents", filters) == expected
+
+
+@pytest.mark.parametrize(
+    "value, expected",
+    [(625, "625"), ([625, 626], "625,626"), ("2025-01-01", "2025-01-01"), (None, None)],
+)
+def test_values_become_query_strings(value, expected):
+    from ucdpy.client import _join
+
+    assert _join(value) == expected

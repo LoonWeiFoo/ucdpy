@@ -29,6 +29,10 @@ where = ["src"]
 [tool.pytest.ini_options]
 pythonpath = ["src"]
 testpaths = ["tests"]
+markers = ["live: calls the real UCDP API (needs UCDP_TOKEN)"]
+#Registes live label and adaopts deselects live taste on fedault
+#Deselect matters as on as s1 
+addopts = "-m 'not live'"
 
 [dependency-groups]
 dev = [
