@@ -1,6 +1,11 @@
-# UCDP API Filters (v26.1, CAA 7 Dec)
+# UCDP API filters (version 26.1, checked 7 December 2026)
 
-1. GED Events 
+Each table lists the filters one UCDP resource accepts. **Multiple** means you can pass a
+list (sent as a comma-separated value). `ucdpy` checks every filter against these tables
+before sending a request (see `validate_filters`).
+
+## gedevents (GED events)
+
 | Filter | Type | Multiple | Notes |
 | --- | --- | --- | --- |
 | Id | int | yes | event id |
@@ -12,7 +17,8 @@
 | Dyad | int | yes | new-format dyad id |
 | Actor | int | yes | side_a or side_b new id |
 
-2. ucdpprioconflict 
+## ucdpprioconflict (armed conflicts)
+
 | Filter | Type | Multiple | Notes |
 | --- | --- | --- | --- |
 | Country | int | yes | Gleditsch and Ward country codes, the location of incompatibility |
@@ -21,29 +27,33 @@
 | ConflictIncompatibility | int | yes |  |
 | ConflictType | int | yes |  |
 
-3. dyadic 
+## dyadic (dyads)
+
 | Filter | Type | Multiple | Notes |
 | --- | --- | --- | --- |
-| Dyad | int | yes |  |
+| Dyad | int | yes | filters on the actor_id variable |
 | Conflict | int | yes | Conflict id (tested) |
 | Country | int | yes | Gleditsch and Ward country codes, the location of incompatibility |
 | Year | int | yes | YYYY |
 | ConflictIncompatibility | int | yes |  |
 | ConflictType | int | yes |  |
-#dyad = actor_id variable
-#Blank row filters on conflict_id
 
-4. battledeaths  
+UCDP's documentation shows one row with a blank filter name. Testing showed it is
+`Conflict`, which filters on `conflict_id`.
+
+## battledeaths (battle-related deaths)
+
 | Filter | Type | Multiple | Notes |
 | --- | --- | --- | --- |
-| Dyad | int |  |  |
+| Dyad | int | yes |  |
 | Conflict | int | yes | Conflict id |
 | Country | int | yes | Gleditsch and Ward country codes, event_loc |
 | Year | int | yes | YYYY |
 | ConflictIncompatibility | int | yes |  |
 | ConflictType | int | yes |  |
 
-5. nonstate 
+## nonstate (non-state conflicts)
+
 | Filter | Type | Multiple | Notes |
 | --- | --- | --- | --- |
 | Country | int | yes | Gleditsch and Ward country codes, event_loc |
@@ -51,14 +61,16 @@
 | org | int | yes |  |
 | Year | int | yes | YYYY |
 
-6. onesided 
+## onesided (one-sided violence)
+
 | Filter | Type | Multiple | Notes |
 | --- | --- | --- | --- |
-| Dyad | int |  |  | 
+| Dyad | int | yes |  |
 | Country | int | yes | Gleditsch and Ward country codes, event_loc |
 | Year | int | yes | YYYY |
 
-7. organizedviolencecy
+## organizedviolencecy (organized violence, country-year)
+
 | Filter | Type | Multiple | Notes |
 | --- | --- | --- | --- |
 | Country | str | yes | Country name |
@@ -66,7 +78,7 @@
 | Year | int | yes | YYYY |
 | Region | str | yes | Geographic region |
 | Govt_name | str | no | Government actor name |
-| Sb_exist | int | no | 0/1 — state-based violence present | 
+| Sb_exist | int | no | 0/1 — state-based violence present |
 | Sb_intrastate_exist | int | no | 0/1 — intrastate state-based violence present |
 | Sb_interstate_exist | int | no | 0/1 — interstate state-based violence present |
 | Ns_exist | int | no | 0/1 — non-state conflict present |
@@ -77,4 +89,3 @@ returns HTTP 400 with an SQL error (`Invalid usage of the option NEXT in the FET
 `Country_Id=625&Year=2015,...,2024` fails; `Country_Id=625&Year=2023,2024` works, and each
 filter works on its own. `get_organized_violence` therefore sends only `Country_Id` when both
 are given and filters the years locally.
-
