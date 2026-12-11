@@ -3,7 +3,7 @@
 All notable changes to this project are documented here.
 The format follows Keep a Changelog, and the project uses Semantic Versioning.
 
-## [0.1.0] - 2026-12-14
+## [0.1.0] - 2026-12-10
 
 ### Added
 - `UCDPClient` with `fetch()` plus `get_events`, `get_conflicts`, `get_dyads`, `get_battle_deaths`, `get_nonstate`, `get_onesided` and `get_organized_violence`
