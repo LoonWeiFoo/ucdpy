@@ -72,3 +72,9 @@
 | Ns_exist | int | no | 0/1 — non-state conflict present |
 | Os_exist | int | no | 0/1 — one-sided violence present |
 
+**Server bug (tested 10 December 2026):** combining `Country_Id` with a long list of years
+returns HTTP 400 with an SQL error (`Invalid usage of the option NEXT in the FETCH statement`).
+`Country_Id=625&Year=2015,...,2024` fails; `Country_Id=625&Year=2023,2024` works, and each
+filter works on its own. `get_organized_violence` therefore sends only `Country_Id` when both
+are given and filters the years locally.
+

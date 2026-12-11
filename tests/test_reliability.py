@@ -135,3 +135,35 @@ def test_repeated_server_errors_give_up_after_max_retries(monkeypatch):
         client.get_conflicts()
     assert session.get.call_count == 3  # the first try plus 2 retries, then it stops
     assert excinfo.value.status_code == 500
+
+
+# ------------------------------------------- organizedviolencecy workaround
+OV_ROWS = {"NextPageUrl": "", "Result": [{"country_id": 625, "year": y} for y in range(2013, 2026)]}
+
+
+def test_organized_violence_sends_only_country_and_filters_years_locally():
+    client, session = make_client([fake_response(payload=OV_ROWS)])
+    df = client.get_organized_violence(country=625, year=range(2015, 2025))
+    params = session.get.call_args.kwargs["params"]
+    assert params["Country_Id"] == "625" and "Year" not in params
+    assert df["year"].tolist() == list(range(2015, 2025))
+
+
+def test_organized_violence_raw_records_are_filtered_too():
+    client, _ = make_client([fake_response(payload=OV_ROWS)])
+    raw = client.get_organized_violence(country=625, year=2020, as_frame=False)
+    assert raw == [{"country_id": 625, "year": 2020}]
+
+
+def test_organized_violence_year_only_is_sent_to_ucdp():
+    client, session = make_client([fake_response(payload=EMPTY)])
+    client.get_organized_violence(year=2024)
+    params = session.get.call_args.kwargs["params"]
+    assert params["Year"] == "2024" and "Country_Id" not in params
+
+
+def test_organized_violence_bad_year_type_is_rejected_before_any_request():
+    client, session = make_client([])
+    with pytest.raises(InvalidFilterError):
+        client.get_organized_violence(country=625, year="2024")
+    session.get.assert_not_called()

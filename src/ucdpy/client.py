@@ -522,13 +522,20 @@ class UCDPClient:
         ``country`` takes Gleditsch & Ward codes like the other methods. This resource's
         ``Country`` filter takes country *names*, so the code is sent as ``Country_Id``.
 
+        When both ``country`` and ``year`` are given, only ``Country_Id`` is sent to UCDP
+        and the years are kept locally. UCDP's server returns an SQL error (HTTP 400) for
+        this resource when a country is combined with a long list of years (tested
+        10 December 2026: Sudan with 2015-2024 fails, with 2023-2024 works). A country has
+        about 35 rows in total, so this costs the same single request.
+
         Parameters
         ----------
         country : int or iterable of int, optional
             Gleditsch & Ward country code(s), e.g. ``625`` for Sudan. Sent as
             ``Country_Id``. A list, tuple, set or ``range`` means *any of* these.
         year : int or iterable of int, optional
-            Calendar year(s), e.g. ``2024`` or ``range(2015, 2025)``. Sent as ``Year``.
+            Calendar year(s), e.g. ``2024`` or ``range(2015, 2025)``. Sent as ``Year``
+            when no ``country`` is given; otherwise applied locally (see above).
         version : str, optional
             Dataset version, e.g. ``"26.1"``. Defaults to the client's ``version``
             (``"26.1"`` unless set when the client was created).
@@ -562,4 +569,18 @@ class UCDPClient:
         >>> client = UCDPClient()
         >>> df = client.get_organized_violence(country=625, year=[2022, 2023, 2024])
         """
-        return self.fetch("organizedviolencecy", version, as_frame=as_frame, Country_Id=country, Year=year)
+        resource = "organizedviolencecy"
+        if country is None or year is None:
+            return self.fetch(resource, version, as_frame=as_frame, Country_Id=country, Year=year)
+
+        # Workaround for UCDP's server bug: check the years, send only the country,
+        # then keep the requested years ourselves.
+        years = sorted(year) if isinstance(year, (range, set, frozenset)) else year
+        checked = validate_filters(resource, {"Year": years})["Year"]
+        wanted = set(checked) if isinstance(checked, list) else {checked}
+        rows = self.fetch(resource, version, as_frame=as_frame, Country_Id=country)
+        if not as_frame:
+            return [r for r in rows if int(r["year"]) in wanted]
+        if rows.empty:
+            return rows
+        return rows[rows["year"].isin(wanted)].reset_index(drop=True)
