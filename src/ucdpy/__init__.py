@@ -37,4 +37,10 @@ __all__ = [
     "save_to_duckdb",
     "query_duckdb"
 ]
-__version__ = "0.1.0"
+
+from importlib.metadata import PackageNotFoundError, version
+
+try:
+    version = version("ucdpy")
+except PackageNotFoundError:
+    version = "unknown"
