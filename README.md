@@ -2,7 +2,7 @@
 [![tests](https://github.com/LoonWeiFoo/ucdpy/actions/workflows/ci.yml/badge.svg)](https://github.com/LoonWeiFoo/ucdpy/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white)
 ![License](https://img.shields.io/badge/license-MIT-green?style=flat-square)
-<!-- After publishing to PyPI: ![PyPI](https://img.shields.io/pypi/v/ucdp?style=flat-square) -->
+[![PyPI](https://img.shields.io/pypi/v/ucdpy?style=flat-square)](https://pypi.org/project/ucdpy/)
 **A Python client for the Uppsala Conflict Data Program (UCDP) API that returns tidy pandas DataFrames, with a small analysis layer on top.**
 
 
@@ -117,25 +117,24 @@ The tests use saved API responses and mocked HTTP, so they run offline and witho
 - [`examples/kenya_monthly_fatalities.py`](https://github.com/LoonWeiFoo/ucdpy/blob/main/examples/kenya_monthly_fatalities.py): GED events for Kenya since 2010, the monthly series, the annual rate per 100,000 and the five deadliest actors, with a chart.
 - Vignette notebook: [docs/vignette.ipynb](https://github.com/LoonWeiFoo/ucdpy/blob/main/docs/vignette.ipynb), also rendered on the [documentation site](https://ucdpy.readthedocs.io/en/latest/vignette.html).
 - Documentation site: https://ucdpy.readthedocs.io
-<!-- TODO: run the example with your token, commit docs/img/kenya_monthly_fatalities.png, then uncomment:
-<p align="center"><img src="docs/img/kenya_monthly_fatalities.png" alt="Kenya monthly conflict fatalities by type of violence" width="85%"></p>
--->
+<p align="center"><img src="https://raw.githubusercontent.com/LoonWeiFoo/ucdpy/main/docs/img/kenya_monthly_fatalities.png" alt="Kenya monthly conflict fatalities by type of violence" width="85%"></p>
 
 ## 🧠 Design decisions
-
-<!-- Draft from the code. Rewrite in your own words, and add anything from your proposal that's missing. -->
 - **Why UCDP.** UCDP's event data is hand-coded from news and NGO sources and published with uncertainty bounds (`low`, `best`, `high` death estimates). That makes it a standard input for conflict research, yet there was no Python client.
 - **Deterministic, not LLM-based.** The analysis layer only aggregates, joins and measures distances on fields UCDP publishes. Every number can be traced back to UCDP records and reproduced exactly, which matters for policy work, where an analyst has to defend each figure.
 - **Respecting the quota.** UCDP allows 5,000 requests a day, and failed requests count. So retries are capped at two and only cover server errors, pagination follows UCDP's own `NextPageUrl` rather than guessing page counts, and the client tracks the requests it has made.
 - **Versions are explicit.** UCDP republishes its datasets every year, and figures can change between releases. The version is a parameter, so analyses can be pinned and reproduced.
 - **Caching, with expiry only for candidate data.** Caching is optional (`UCDPClient(cache=True)`): each response is saved as a JSON file named by a hash of its URL, so repeating a query costs no quota. Yearly releases such as `26.1` never change, so they are kept until `clear_cache()`. Candidate releases such as `26.0.10` expire after seven days (`candidate_ttl`). Because the version is part of the URL, a new release never collides with an old one; the expiry is a safety net in case UCDP revises a candidate release in place. I chose this over never expiring (risks stale candidate data), never caching candidates (spends quota on every rerun) and expiring everything (re-downloads data that cannot change).
 - **No built-in scheduler.** `ucdpy` runs only when you call it. To refresh data regularly, schedule your own script with cron, e.g. `0 6 1 * * cd ~/project && uv run python update.py` runs on the 1st of each month at 6am; with `cache=True`, unchanged yearly data costs no quota.
+- **World Bank for population, for now.** Per-capita rates need yearly population figures. The World Bank API is free, needs no key, and covers every country-year, so `fatalities_per_100k` uses `SP.POP.TOTL`. The geoBoundaries (subnational) and UNHCR (displacement) extensions in my proposal need more design and are planned for later releases (see Roadmap).
 
 ## 🔭 Roadmap
 
 - [ ] Accept country names or ISO3 codes, converted to Gleditsch & Ward codes automatically
 - [x] On-disk response caching to save quota during repeat analyses
-- [ ] Publish to PyPI
+- [x] Publish to PyPI
+- [ ] 0.2.0: subnational panel joining UCDP events to geoBoundaries admin areas
+- [ ] 0.3.0: displacement profile joining UCDP data to UNHCR refugee statistics
 - [ ] Reuse the collection pipeline for a study of conflict exposure and political attitudes in Kenya (Afrobarometer + `events_near`)
 
 ## Prior art
