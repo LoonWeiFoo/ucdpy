@@ -1,6 +1,20 @@
 # Installation
 
-From GitHub:
+From PyPI:
+
+```bash
+pip install ucdpy
+```
+
+Or, in a uv project (adds `ucdpy` to your `pyproject.toml` and `uv.lock`):
+
+```bash
+uv add ucdpy
+```
+
+For the optional DuckDB export, install the extra with `pip install "ucdpy[duckdb]"` or `uv add "ucdpy[duckdb]"`.
+
+Development version from GitHub:
 
 ```bash
 pip install git+https://github.com/LoonWeiFoo/ucdpy
