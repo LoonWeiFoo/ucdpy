@@ -219,12 +219,60 @@ class UCDPClient:
         version: str | None = None,
         as_frame: bool = True,
     ) -> pd.DataFrame | list[dict]:
-        """Georeferenced events from UCDP GED (``gedevents``).
+        """Georeferenced events from the UCDP GED dataset (``gedevents``).
 
-        ``country`` takes Gleditsch & Ward codes (e.g. Kenya = 501).
-        ``start``/``end`` are ``"YYYY-MM-DD"``. ``type_of_violence``: 1 state-based,
-        2 non-state, 3 one-sided. The DataFrame is tidied and gets a readable
-        ``violence_label`` column. ``as_frame=False`` returns the raw records instead.
+        Every argument is optional; ``None`` means "don't filter on this". A list, tuple,
+        set or ``range`` means *any of* these values.
+
+        Parameters
+        ----------
+        country : int or iterable of int, optional
+            Gleditsch & Ward country code(s), e.g. ``625`` for Sudan, ``501`` for Kenya.
+            Sent as ``Country``.
+        start, end : str or datetime.date, optional
+            Date range as ``"YYYY-MM-DD"`` (or a ``datetime.date``). Sent as ``StartDate``
+            and ``EndDate``. Both are checked to be real dates, and ``start`` must not be
+            after ``end``. UCDP applies both to each event's ``date_end``, so an event that
+            began before ``start`` can still appear.
+        type_of_violence : int or iterable of int, optional
+            ``1`` state-based, ``2`` non-state, ``3`` one-sided. Any other value is rejected.
+        actor : int or iterable of int, optional
+            UCDP actor ID(s). Sent as ``Actor``.
+        dyad : int or iterable of int, optional
+            UCDP dyad ID(s). Sent as ``Dyad``.
+        version : str, optional
+            Dataset version, e.g. ``"26.1"`` (yearly) or ``"26.0.10"`` (monthly candidate).
+            Defaults to the client's ``version`` (``"26.1"`` unless set when the client
+            was created).
+        as_frame : bool, default True
+            ``True`` returns a tidy DataFrame; ``False`` returns UCDP's raw records unchanged.
+
+        Returns
+        -------
+        pandas.DataFrame or list of dict
+            One row per event. The DataFrame has parsed ``date_start``/``date_end``,
+            ``Int64`` fatality columns (``best``, ``low``, ``high``...) and a readable
+            ``violence_label`` column. An empty DataFrame if nothing matches.
+
+        Raises
+        ------
+        InvalidFilterError
+            If a filter value has the wrong type (e.g. a string for ``country``). Raised
+            before any request is sent.
+        UCDPAuthError
+            If UCDP rejects the token (HTTP 401/403).
+        UCDPNotFoundError
+            If UCDP has no such version (HTTP 404).
+        UCDPRateLimitError
+            If the daily quota or the client's ``max_requests`` budget is used up.
+        UCDPRequestError
+            For any other failed request (timeouts, server errors after retries).
+
+        Examples
+        --------
+        >>> client = UCDPClient()
+        >>> events = client.get_events(country=625, start="2025-01-01", end="2025-01-31")
+        >>> events[["date_start", "violence_label", "best"]].head()
         """
         df = self.fetch(
             "gedevents",
@@ -244,30 +292,274 @@ class UCDPClient:
         return df
 
     def get_conflicts(self, country=None, year=None, version=None, as_frame=True):
-        """Conflict-years from the UCDP/PRIO Armed Conflict Dataset (``ucdpprioconflict``)."""
+        """Conflict-years from the UCDP/PRIO Armed Conflict Dataset (``ucdpprioconflict``).
+
+        Parameters
+        ----------
+        country : int or iterable of int, optional
+            Gleditsch & Ward country code(s), e.g. ``625`` for Sudan. Sent as the
+            ``Country`` filter. A list, tuple, set or ``range`` means *any of* these.
+        year : int or iterable of int, optional
+            Calendar year(s), e.g. ``2024`` or ``range(2015, 2025)``. Sent as ``Year``.
+        version : str, optional
+            Dataset version, e.g. ``"26.1"``. Defaults to the client's ``version``
+            (``"26.1"`` unless set when the client was created).
+        as_frame : bool, default True
+            ``True`` returns a tidy DataFrame (see :func:`ucdpy.tidy.tidy`); ``False``
+            returns UCDP's raw records unchanged.
+
+        Returns
+        -------
+        pandas.DataFrame or list of dict
+            One row per conflict-year.
+            ``year`` and fatality columns are ``Int64``. An empty DataFrame if
+            nothing matches.
+
+        Raises
+        ------
+        InvalidFilterError
+            If a filter value has the wrong type (e.g. a string for ``country``). Raised
+            before any request is sent.
+        UCDPAuthError
+            If UCDP rejects the token (HTTP 401/403).
+        UCDPNotFoundError
+            If UCDP has no such version (HTTP 404).
+        UCDPRateLimitError
+            If the daily quota or the client's ``max_requests`` budget is used up.
+        UCDPRequestError
+            For any other failed request (timeouts, server errors after retries).
+
+        Examples
+        --------
+        >>> client = UCDPClient()
+        >>> df = client.get_conflicts(country=625, year=[2022, 2023, 2024])
+        """
         return self.fetch("ucdpprioconflict", version, as_frame=as_frame, Country=country, Year=year)
 
     def get_dyads(self, country=None, year=None, version=None, as_frame=True):
-        """Dyad-years from the UCDP Dyadic Dataset (``dyadic``)."""
+        """Dyad-years from the UCDP Dyadic Dataset (``dyadic``).
+
+        Parameters
+        ----------
+        country : int or iterable of int, optional
+            Gleditsch & Ward country code(s), e.g. ``625`` for Sudan. Sent as the
+            ``Country`` filter. A list, tuple, set or ``range`` means *any of* these.
+        year : int or iterable of int, optional
+            Calendar year(s), e.g. ``2024`` or ``range(2015, 2025)``. Sent as ``Year``.
+        version : str, optional
+            Dataset version, e.g. ``"26.1"``. Defaults to the client's ``version``
+            (``"26.1"`` unless set when the client was created).
+        as_frame : bool, default True
+            ``True`` returns a tidy DataFrame (see :func:`ucdpy.tidy.tidy`); ``False``
+            returns UCDP's raw records unchanged.
+
+        Returns
+        -------
+        pandas.DataFrame or list of dict
+            One row per dyad-year.
+            ``year`` and fatality columns are ``Int64``. An empty DataFrame if
+            nothing matches.
+
+        Raises
+        ------
+        InvalidFilterError
+            If a filter value has the wrong type (e.g. a string for ``country``). Raised
+            before any request is sent.
+        UCDPAuthError
+            If UCDP rejects the token (HTTP 401/403).
+        UCDPNotFoundError
+            If UCDP has no such version (HTTP 404).
+        UCDPRateLimitError
+            If the daily quota or the client's ``max_requests`` budget is used up.
+        UCDPRequestError
+            For any other failed request (timeouts, server errors after retries).
+
+        Examples
+        --------
+        >>> client = UCDPClient()
+        >>> df = client.get_dyads(country=625, year=[2022, 2023, 2024])
+        """
         return self.fetch("dyadic", version, as_frame=as_frame, Country=country, Year=year)
 
     def get_battle_deaths(self, country=None, year=None, version=None, as_frame=True):
-        """Dyad-year battle-related deaths (``battledeaths``)."""
+        """Battle-related deaths per dyad-year (``battledeaths``).
+
+        Parameters
+        ----------
+        country : int or iterable of int, optional
+            Gleditsch & Ward country code(s), e.g. ``625`` for Sudan. Sent as the
+            ``Country`` filter. A list, tuple, set or ``range`` means *any of* these.
+        year : int or iterable of int, optional
+            Calendar year(s), e.g. ``2024`` or ``range(2015, 2025)``. Sent as ``Year``.
+        version : str, optional
+            Dataset version, e.g. ``"26.1"``. Defaults to the client's ``version``
+            (``"26.1"`` unless set when the client was created).
+        as_frame : bool, default True
+            ``True`` returns a tidy DataFrame (see :func:`ucdpy.tidy.tidy`); ``False``
+            returns UCDP's raw records unchanged.
+
+        Returns
+        -------
+        pandas.DataFrame or list of dict
+            One row per dyad-year, with ``bd_best``, ``bd_low`` and ``bd_high`` deaths.
+            ``year`` and fatality columns are ``Int64``. An empty DataFrame if
+            nothing matches.
+
+        Raises
+        ------
+        InvalidFilterError
+            If a filter value has the wrong type (e.g. a string for ``country``). Raised
+            before any request is sent.
+        UCDPAuthError
+            If UCDP rejects the token (HTTP 401/403).
+        UCDPNotFoundError
+            If UCDP has no such version (HTTP 404).
+        UCDPRateLimitError
+            If the daily quota or the client's ``max_requests`` budget is used up.
+        UCDPRequestError
+            For any other failed request (timeouts, server errors after retries).
+
+        Examples
+        --------
+        >>> client = UCDPClient()
+        >>> df = client.get_battle_deaths(country=625, year=[2022, 2023, 2024])
+        """
         return self.fetch("battledeaths", version, as_frame=as_frame, Country=country, Year=year)
 
     def get_nonstate(self, country=None, year=None, version=None, as_frame=True):
-        """Non-state conflict-years (``nonstate``)."""
+        """Non-state conflict-years: fighting where neither side is a government (``nonstate``).
+
+        Parameters
+        ----------
+        country : int or iterable of int, optional
+            Gleditsch & Ward country code(s), e.g. ``625`` for Sudan. Sent as the
+            ``Country`` filter. A list, tuple, set or ``range`` means *any of* these.
+        year : int or iterable of int, optional
+            Calendar year(s), e.g. ``2024`` or ``range(2015, 2025)``. Sent as ``Year``.
+        version : str, optional
+            Dataset version, e.g. ``"26.1"``. Defaults to the client's ``version``
+            (``"26.1"`` unless set when the client was created).
+        as_frame : bool, default True
+            ``True`` returns a tidy DataFrame (see :func:`ucdpy.tidy.tidy`); ``False``
+            returns UCDP's raw records unchanged.
+
+        Returns
+        -------
+        pandas.DataFrame or list of dict
+            One row per conflict-year, with ``best_fatality_estimate`` and its low/high bounds.
+            ``year`` and fatality columns are ``Int64``. An empty DataFrame if
+            nothing matches.
+
+        Raises
+        ------
+        InvalidFilterError
+            If a filter value has the wrong type (e.g. a string for ``country``). Raised
+            before any request is sent.
+        UCDPAuthError
+            If UCDP rejects the token (HTTP 401/403).
+        UCDPNotFoundError
+            If UCDP has no such version (HTTP 404).
+        UCDPRateLimitError
+            If the daily quota or the client's ``max_requests`` budget is used up.
+        UCDPRequestError
+            For any other failed request (timeouts, server errors after retries).
+
+        Examples
+        --------
+        >>> client = UCDPClient()
+        >>> df = client.get_nonstate(country=625, year=[2022, 2023, 2024])
+        """
         return self.fetch("nonstate", version, as_frame=as_frame, Country=country, Year=year)
 
     def get_onesided(self, country=None, year=None, version=None, as_frame=True):
-        """One-sided violence dyad-years (``onesided``)."""
+        """One-sided violence against civilians, per actor-year (``onesided``).
+
+        Parameters
+        ----------
+        country : int or iterable of int, optional
+            Gleditsch & Ward country code(s), e.g. ``625`` for Sudan. Sent as the
+            ``Country`` filter. A list, tuple, set or ``range`` means *any of* these.
+        year : int or iterable of int, optional
+            Calendar year(s), e.g. ``2024`` or ``range(2015, 2025)``. Sent as ``Year``.
+        version : str, optional
+            Dataset version, e.g. ``"26.1"``. Defaults to the client's ``version``
+            (``"26.1"`` unless set when the client was created).
+        as_frame : bool, default True
+            ``True`` returns a tidy DataFrame (see :func:`ucdpy.tidy.tidy`); ``False``
+            returns UCDP's raw records unchanged.
+
+        Returns
+        -------
+        pandas.DataFrame or list of dict
+            One row per actor-year, with ``best_fatality_estimate`` and its low/high bounds.
+            ``year`` and fatality columns are ``Int64``. An empty DataFrame if
+            nothing matches.
+
+        Raises
+        ------
+        InvalidFilterError
+            If a filter value has the wrong type (e.g. a string for ``country``). Raised
+            before any request is sent.
+        UCDPAuthError
+            If UCDP rejects the token (HTTP 401/403).
+        UCDPNotFoundError
+            If UCDP has no such version (HTTP 404).
+        UCDPRateLimitError
+            If the daily quota or the client's ``max_requests`` budget is used up.
+        UCDPRequestError
+            For any other failed request (timeouts, server errors after retries).
+
+        Examples
+        --------
+        >>> client = UCDPClient()
+        >>> df = client.get_onesided(country=625, year=[2022, 2023, 2024])
+        """
         return self.fetch("onesided", version, as_frame=as_frame, Country=country, Year=year)
 
     def get_organized_violence(self, country=None, year=None, version=None, as_frame=True):
         """Country-year totals of all organized violence (``organizedviolencecy``).
 
-        ``country`` takes Gleditsch & Ward codes like the other methods. This resource
-        filters codes with ``Country_Id`` (its ``Country`` filter takes names), so the
-        code is sent as ``Country_Id``.
+        ``country`` takes Gleditsch & Ward codes like the other methods. This resource's
+        ``Country`` filter takes country *names*, so the code is sent as ``Country_Id``.
+
+        Parameters
+        ----------
+        country : int or iterable of int, optional
+            Gleditsch & Ward country code(s), e.g. ``625`` for Sudan. Sent as
+            ``Country_Id``. A list, tuple, set or ``range`` means *any of* these.
+        year : int or iterable of int, optional
+            Calendar year(s), e.g. ``2024`` or ``range(2015, 2025)``. Sent as ``Year``.
+        version : str, optional
+            Dataset version, e.g. ``"26.1"``. Defaults to the client's ``version``
+            (``"26.1"`` unless set when the client was created).
+        as_frame : bool, default True
+            ``True`` returns a tidy DataFrame (see :func:`ucdpy.tidy.tidy`); ``False``
+            returns UCDP's raw records unchanged.
+
+        Returns
+        -------
+        pandas.DataFrame or list of dict
+            One row per country-year, with state-based, non-state and one-sided death totals.
+            ``year`` and fatality columns are ``Int64``. An empty DataFrame if
+            nothing matches.
+
+        Raises
+        ------
+        InvalidFilterError
+            If a filter value has the wrong type (e.g. a string for ``country``). Raised
+            before any request is sent.
+        UCDPAuthError
+            If UCDP rejects the token (HTTP 401/403).
+        UCDPNotFoundError
+            If UCDP has no such version (HTTP 404).
+        UCDPRateLimitError
+            If the daily quota or the client's ``max_requests`` budget is used up.
+        UCDPRequestError
+            For any other failed request (timeouts, server errors after retries).
+
+        Examples
+        --------
+        >>> client = UCDPClient()
+        >>> df = client.get_organized_violence(country=625, year=[2022, 2023, 2024])
         """
         return self.fetch("organizedviolencecy", version, as_frame=as_frame, Country_Id=country, Year=year)

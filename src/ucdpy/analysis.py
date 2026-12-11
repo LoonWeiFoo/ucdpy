@@ -16,10 +16,35 @@ EARTH_RADIUS_KM = 6371.0088
 
 
 def monthly_fatalities(events: pd.DataFrame, by: str | None = "violence_label") -> pd.DataFrame:
-    """Events and best-estimate fatalities per calendar month.
+    """Count events and sum best-estimate fatalities per calendar month.
 
-    Months with no events are filled with zeros, so the series is ready to plot or model.
-    ``by`` splits the counts (default: type of violence); pass ``None`` for totals.
+    Months with no events are filled with zeros, so the series has no gaps and is
+    ready to plot or model.
+
+    Parameters
+    ----------
+    events : pandas.DataFrame
+        GED events, e.g. from :meth:`UCDPClient.get_events`. Needs the columns
+        ``id``, ``date_start`` and ``best``, plus the ``by`` column if given.
+    by : str or None, default "violence_label"
+        Column to split each month by. ``None`` gives one total per month.
+
+    Returns
+    -------
+    pandas.DataFrame
+        Columns ``month`` (first day of the month), the ``by`` column if given,
+        ``events`` and ``fatalities``. Empty if ``events`` is empty.
+
+    Raises
+    ------
+    KeyError
+        If a required column is missing.
+
+    Examples
+    --------
+    >>> events = UCDPClient().get_events(country=625, start="2025-01-01")
+    >>> monthly_fatalities(events).head()
+    >>> monthly_fatalities(events, by=None)  # one total per month
     """
     if events.empty:
         return pd.DataFrame(columns=["month", "events", "fatalities"])
@@ -43,7 +68,37 @@ def world_bank_indicator(
     iso3: str, indicator: str = "SP.POP.TOTL", start: int = 1989, end: int = 2030,
     session: requests.Session | None = None,
 ) -> pd.DataFrame:
-    """Annual World Bank indicator for one country, as columns ``year`` and ``value``."""
+    """Download one annual World Bank indicator for one country.
+
+    Uses the public World Bank Indicators API, which needs no key. Years the World
+    Bank reports as missing are left out.
+
+    Parameters
+    ----------
+    iso3 : str
+        ISO 3166 alpha-3 country code, e.g. ``"SDN"`` for Sudan.
+    indicator : str, default "SP.POP.TOTL"
+        World Bank indicator code. The default is total population.
+    start, end : int, default 1989, 2030
+        First and last year to request.
+    session : requests.Session, optional
+        Session to send the request with (lets tests pass a fake one).
+
+    Returns
+    -------
+    pandas.DataFrame
+        Columns ``year`` (int) and ``value``, sorted by year. Empty if there is no data.
+
+    Raises
+    ------
+    requests.HTTPError
+        If the World Bank API returns an error status.
+
+    Examples
+    --------
+    >>> world_bank_indicator("SDN").tail(3)
+    >>> world_bank_indicator("KEN", "NY.GDP.PCAP.CD", start=2010)
+    """
     http = session or requests
     resp = http.get(
         WORLD_BANK_URL.format(iso3=iso3, indicator=indicator),
@@ -66,6 +121,34 @@ def fatalities_per_100k(
 
     Years where the World Bank has no population figure are kept, with a missing rate,
     rather than silently dropped.
+
+    Parameters
+    ----------
+    events : pandas.DataFrame
+        GED events for one country. Needs the columns ``year``, ``id`` and ``best``.
+    iso3 : str
+        ISO 3166 alpha-3 code of the same country, e.g. ``"SDN"``. Note this is a
+        different code system from UCDP's Gleditsch & Ward codes (Sudan is ``625``).
+    session : requests.Session, optional
+        Session for the World Bank request.
+
+    Returns
+    -------
+    pandas.DataFrame
+        One row per year: ``year``, ``events``, ``fatalities``, ``population`` and
+        ``per_100k``.
+
+    Raises
+    ------
+    KeyError
+        If a required column is missing.
+    requests.HTTPError
+        If the World Bank API returns an error status.
+
+    Examples
+    --------
+    >>> events = UCDPClient().get_events(country=625, start="2015-01-01")
+    >>> fatalities_per_100k(events, iso3="SDN")
     """
     deaths = events.groupby("year", as_index=False).agg(
         events=("id", "size"), fatalities=("best", "sum")
@@ -79,7 +162,33 @@ def fatalities_per_100k(
 
 
 def top_actors(events: pd.DataFrame, n: int = 10) -> pd.DataFrame:
-    """Actors ranked by the fatalities in events they were party to (side A or side B)."""
+    """Rank actors by the fatalities in events they took part in, on either side.
+
+    Each event counts once for its side A actor and once for its side B actor, so the
+    totals across actors add up to more than the total fatalities.
+
+    Parameters
+    ----------
+    events : pandas.DataFrame
+        GED events. Needs the columns ``side_a``, ``side_b``, ``id`` and ``best``.
+    n : int, default 10
+        How many actors to return.
+
+    Returns
+    -------
+    pandas.DataFrame
+        Columns ``actor``, ``events`` and ``fatalities``, highest fatalities first.
+
+    Raises
+    ------
+    KeyError
+        If a required column is missing.
+
+    Examples
+    --------
+    >>> events = UCDPClient().get_events(country=625, start="2025-01-01")
+    >>> top_actors(events, n=5)
+    """
     long = pd.concat(
         [
             events[["side_a", "best", "id"]].rename(columns={"side_a": "actor"}),
@@ -98,9 +207,35 @@ def top_actors(events: pd.DataFrame, n: int = 10) -> pd.DataFrame:
 def events_near(
     events: pd.DataFrame, lat: float, lon: float, radius_km: float = 50
 ) -> pd.DataFrame:
-    """Events within ``radius_km`` of a point (great-circle distance), with a ``distance_km`` column.
+    """Keep the events within ``radius_km`` of a point, nearest first.
 
-    Useful for measuring conflict exposure around a survey respondent's location.
+    Distance is the great-circle (haversine) distance on a sphere of radius
+    6,371 km. Useful for measuring conflict exposure around a place, such as a
+    survey respondent's location.
+
+    Parameters
+    ----------
+    events : pandas.DataFrame
+        GED events. Needs the columns ``latitude`` and ``longitude``.
+    lat, lon : float
+        The point, in decimal degrees (latitude first).
+    radius_km : float, default 50
+        Maximum distance in kilometres, inclusive.
+
+    Returns
+    -------
+    pandas.DataFrame
+        The matching events with an added ``distance_km`` column, sorted by distance.
+
+    Raises
+    ------
+    KeyError
+        If ``latitude`` or ``longitude`` is missing.
+
+    Examples
+    --------
+    >>> events = UCDPClient().get_events(country=625, start="2025-01-01")
+    >>> events_near(events, lat=15.5007, lon=32.5599, radius_km=50)  # Khartoum
     """
     lat1, lon1 = np.radians(lat), np.radians(lon)
     lat2, lon2 = np.radians(events["latitude"].astype(float)), np.radians(events["longitude"].astype(float))
