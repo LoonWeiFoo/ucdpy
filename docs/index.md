@@ -6,6 +6,7 @@ Python client for the UCDP conflict data API.
 :maxdepth: 2
 
 installation
+quickstart
 vignette
 filters
 api

@@ -119,6 +119,7 @@ The tests use saved API responses and mocked HTTP, so they run offline and witho
 - **Respecting the quota.** UCDP allows 5,000 requests a day, and failed requests count. So retries are capped at two and only cover server errors, pagination follows UCDP's own `NextPageUrl` rather than guessing page counts, and the client tracks the requests it has made.
 - **Versions are explicit.** UCDP republishes its datasets every year, and figures can change between releases. The version is a parameter, so analyses can be pinned and reproduced.
 - **Caching, with expiry only for candidate data.** Caching is optional (`UCDPClient(cache=True)`): each response is saved as a JSON file named by a hash of its URL, so repeating a query costs no quota. Yearly releases such as `26.1` never change, so they are kept until `clear_cache()`. Candidate releases such as `26.0.10` expire after seven days (`candidate_ttl`). Because the version is part of the URL, a new release never collides with an old one; the expiry is a safety net in case UCDP revises a candidate release in place. I chose this over never expiring (risks stale candidate data), never caching candidates (spends quota on every rerun) and expiring everything (re-downloads data that cannot change).
+- **No built-in scheduler.** `ucdpy` runs only when you call it. To refresh data regularly, schedule your own script with cron, e.g. `0 6 1 * * cd ~/project && uv run python update.py` runs on the 1st of each month at 6am; with `cache=True`, unchanged yearly data costs no quota.
 
 ## 🔭 Roadmap
 
